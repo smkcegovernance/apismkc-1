@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json.schemastore.org/design-tokens.json",
+  "meta": {
+    "source": "smkc-erp/apps/smkc-erp-shell/app/globals.css",
+    "status": "verified brand tokens plus explicitly marked proposed extensions"
+  },
+  "color": {
+    "brand": {
+      "primary": "#C0392B",
+      "primaryDark": "#962D22",
+      "secondary": "#D4AF37",
+      "cta": "#E74C3C",
+      "ctaHover": "#C0392B"
+    },
+    "neutral": {
+      "white": "#FDFEFE",
+      "gray50": "#F2F3F4",
+      "gray100": "#E8EAEB",
+      "gray200": "#CCD1D1",
+      "muted": "#7B7D7D",
+      "body": "#4A5568",
+      "heading": "#2C3E50",
+      "dark": "#1A252F"
+    },
+    "semantic": {
+      "success": "#2E7D32",
+      "warning": "#F57F17",
+      "error": "#B42318",
+      "info": "#1565C0"
+    },
+    "chart": ["#C0392B", "#D4AF37", "#0077B6", "#2E7D32", "#F57F17", "#4A148C", "#00838F", "#E65100"]
+  },
+  "typography": {
+    "fontFamily": {
+      "primary": "Segoe UI, system-ui, -apple-system, sans-serif",
+      "devanagariProposed": "Noto Sans Devanagari, Nirmala UI, Mangal, sans-serif"
+    },
+    "weight": { "regular": 400, "medium": 500, "semibold": 600, "bold": 700, "extrabold": 800 },
+    "sizeRem": { "xs": 0.68, "sm": 0.78, "body": 0.875, "md": 1, "lg": 1.2, "xl": 1.6, "display": 2.75 }
+  },
+  "radiusPx": { "sm": 6, "md": 8, "input": 10, "button": 12, "card": 16, "dialog": 24, "pill": 999 },
+  "spaceRem": { "1": 0.25, "2": 0.5, "3": 0.75, "4": 1, "5": 1.25, "6": 1.5, "8": 2, "10": 2.5 },
+  "layout": { "headerHeightPx": 64, "contentMaxPx": 1440, "cardMinPx": 240 },
+  "breakpointPx": { "xs": 480, "sm": 640, "md": 720, "lg": 900, "xl": 1100 },
+  "motion": { "fastMs": 150, "normalMs": 200, "slowMs": 300 }
+}

@@ -125,15 +125,17 @@ namespace SmkcApi.Repositories.UserRights
                 }
             }
 
-            // Auto-grant based on dept code (overrides need for manual seeding)
-            if (deptCode == AccountsDeptCode)
+            // Only apply dept-based defaults when the user has no explicit rights rows.
+            // This prevents custom admin assignments from being broadened unintentionally.
+            var hasExplicitRights = grouped.Count > 0;
+            if (!hasExplicitRights && deptCode == AccountsDeptCode)
             {
                 if (!grouped.ContainsKey("accounts")) grouped["accounts"] = new List<string>();
                 foreach (var m in AccountsMenus)
                     if (!grouped["accounts"].Contains(m, StringComparer.OrdinalIgnoreCase))
                         grouped["accounts"].Add(m);
             }
-            if (deptCode == AuditDeptCode)
+            if (!hasExplicitRights && deptCode == AuditDeptCode)
             {
                 if (!grouped.ContainsKey("audit-department")) grouped["audit-department"] = new List<string>();
                 foreach (var m in AuditMenus)
@@ -151,7 +153,7 @@ namespace SmkcApi.Repositories.UserRights
             {
                 UserId          = uid,
                 IsAdmin         = isAdmin,
-                HasCustomRights = rights.Count > 0,
+                HasCustomRights = hasExplicitRights,
                 DeptCode        = deptCode,
                 DeptName        = deptName,
                 Rights          = rights,

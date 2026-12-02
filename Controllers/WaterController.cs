@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Configuration;
+using System.Diagnostics;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -8,7 +9,9 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using System.Web.Http;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using SmkcApi.Helpers;
 using SmkcApi.Models;
 using SmkcApi.Security;
 using SmkcApi.Services;
@@ -465,20 +468,186 @@ namespace SmkcApi.Controllers
             }
         }
 
-        // Razorpay payment link creation: POST /api/water/payment-link/create
+        //[HttpGet, Route("payment-link/test-curl")]
+        //public async Task<IHttpActionResult> TestRazorpayCurl()
+        //{
+        //    try
+        //    {
+        //        string result =
+        //            await RazorpayCurlClient.TestConnectionAsync();
+
+        //        // Do not expose the raw response in production.
+        //        if (result.Contains("BAD_REQUEST_ERROR"))
+        //        {
+        //            return Ok(new
+        //            {
+        //                success = true,
+        //                message = "Razorpay HTTPS connection successful"
+        //            });
+        //        }
+
+        //        return Ok(new
+        //        {
+        //            success = true,
+        //            message = "Razorpay responded successfully"
+        //        });
+        //    }
+        //    catch (Exception ex)
+        //    {
+
+        //        System.Diagnostics.Trace.TraceError(
+        //            "Razorpay curl test failed: " + ex);
+
+        //        return Content(
+        //            HttpStatusCode.InternalServerError,
+        //            new
+        //            {
+        //                success = false,
+        //                message = "Razorpay HTTPS connection failed"+ex
+        //            });
+        //    }
+        //}
+
+        //// Razorpay payment link creation: POST /api/water/payment-link/create
+        //[HttpPost, Route("payment-link/create")]
+        //public async Task<IHttpActionResult> CreatePaymentLink([FromBody] RazorpayPaymentLinkRequest req)
+        //{
+        //    if (req == null)
+        //        return Content(HttpStatusCode.BadRequest,
+        //            ApiResponse<object>.CreateError("Request body required", "MISSING_BODY"));
+
+        //    if (string.IsNullOrWhiteSpace(req.Name) ||
+        //        string.IsNullOrWhiteSpace(req.Contact) ||
+        //        string.IsNullOrWhiteSpace(req.Email) ||
+        //        req.Amount <= 0)
+        //    {
+        //        return Content(HttpStatusCode.BadRequest,
+        //            ApiResponse<object>.CreateError(
+        //                "name, contact, email and amount are required",
+        //                "INVALID_PAYMENT_REQUEST"));
+        //    }
+
+        //    try
+        //    {
+        //        // Windows Server 2012 R2 + .NET 4.5 often defaults to TLS 1.0 for HttpClient.
+        //        // Razorpay requires TLS 1.2; force-enable it for this process.
+        //        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+        //        System.Diagnostics.Trace.TraceInformation(
+        //            "[WaterController] Razorpay create link TLS protocol flags: " + ServicePointManager.SecurityProtocol);
+
+        //        var keyId = ConfigurationManager.AppSettings["Razorpay_KeyId"];
+        //        var secret = ConfigurationManager.AppSettings["Razorpay_KeySecret"];
+        //        var baseUrl = ConfigurationManager.AppSettings["Razorpay_PaymentLinkBaseUrl"] ?? "https://api.razorpay.com/v1/payment_links/";
+        //        var callbackUrl = !string.IsNullOrWhiteSpace(req.CallbackUrl)
+        //            ? req.CallbackUrl
+        //            : (ConfigurationManager.AppSettings["Razorpay_CallbackUrl"] ?? "https://smkc.gov.in/razorpayresponse.aspx");
+
+        //        if (string.IsNullOrWhiteSpace(keyId) || string.IsNullOrWhiteSpace(secret))
+        //        {
+        //            return Content(HttpStatusCode.InternalServerError,
+        //                ApiResponse<object>.CreateError("Razorpay key configuration missing", "RAZORPAY_CONFIG_MISSING"));
+        //        }
+
+        //        var connectionNumber = !string.IsNullOrWhiteSpace(req.ConnectionNumber)
+        //            ? req.ConnectionNumber
+        //            : req.ConnectionNo.ToString();
+
+        //        var amountInPaise = req.AmountInPaise > 0
+        //            ? req.AmountInPaise
+        //            : Convert.ToInt64(Math.Round(req.Amount * 100m));
+
+        //        var referenceId = !string.IsNullOrWhiteSpace(req.ReferenceId)
+        //            ? req.ReferenceId
+        //            : ("WT-" + connectionNumber + "-" + DateTime.UtcNow.ToString("yyyyMMddHHmmssfff"));
+
+        //        var description = !string.IsNullOrWhiteSpace(req.Description)
+        //            ? req.Description
+        //            : ("Water Tax Payment for Connection #" + connectionNumber);
+
+        //        // Razorpay requires expire_by to be at least 15 minutes in the future.
+        //        // Use a small safety buffer to avoid edge-case failures during request timing.
+        //        var expireBy = (long)(DateTime.UtcNow.AddMinutes(16)
+        //            .Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc))
+        //            .TotalSeconds);
+
+        //        var payload = new JObject
+        //        {
+        //            ["amount"] = amountInPaise,
+        //            ["currency"] = string.IsNullOrWhiteSpace(req.Currency) ? "INR" : req.Currency,
+        //            ["accept_partial"] = false,
+        //            ["first_min_partial_amount"] = 0,
+        //            ["expire_by"] = expireBy,
+        //            ["reference_id"] = referenceId,
+        //            ["description"] = description,
+        //            ["customer"] = new JObject
+        //            {
+        //                ["name"] = req.Name,
+        //                ["contact"] = req.Contact,
+        //                ["email"] = req.Email
+        //            },
+        //            ["notify"] = new JObject
+        //            {
+        //                ["sms"] = true,
+        //                ["email"] = true
+        //            },
+        //            ["reminder_enable"] = true,
+        //            ["notes"] = new JObject
+        //            {
+        //                ["policy_name"] = "Water tax payment",
+        //                ["connection_no"] = connectionNumber
+        //            },
+        //            ["callback_url"] = callbackUrl,
+        //            ["callback_method"] = "get"
+        //        };
+
+        //        using (var client = new HttpClient())
+        //        {
+        //            var authValue = Convert.ToBase64String(Encoding.UTF8.GetBytes(keyId + ":" + secret));
+        //            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", authValue);
+        //            client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+        //            var requestContent = new StringContent(payload.ToString(), Encoding.UTF8, "application/json");
+        //            var response = await client.PostAsync(baseUrl, requestContent);
+        //            var responseText = await response.Content.ReadAsStringAsync();
+
+        //            if (!response.IsSuccessStatusCode)
+        //            {
+        //                return Content(response.StatusCode,
+        //                    ApiResponse<object>.CreateError("Razorpay error: " + responseText, "RAZORPAY_PAYMENT_LINK_FAILED"));
+        //            }
+
+        //            var razorResponse = JObject.Parse(responseText);
+        //            return Ok(razorResponse);
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        System.Diagnostics.Trace.TraceError("[WaterController] Razorpay payment link creation failed. Connection: " + req.ConnectionNo + ", Error: " + ex);
+        //        return Content(HttpStatusCode.InternalServerError,
+        //            ApiResponse<object>.CreateError("Failed to create payment link" + ex, "PAYMENT_LINK_ERROR"));
+        //    }
+        //}
+
+
         [HttpPost, Route("payment-link/create")]
-        public async Task<IHttpActionResult> CreatePaymentLink([FromBody] RazorpayPaymentLinkRequest req)
+        public async Task<IHttpActionResult> CreatePaymentLink(
+            [FromBody] RazorpayPaymentLinkRequest req)
         {
             if (req == null)
-                return Content(HttpStatusCode.BadRequest,
-                    ApiResponse<object>.CreateError("Request body required", "MISSING_BODY"));
+            {
+                return Content(
+                    HttpStatusCode.BadRequest,
+                    ApiResponse<object>.CreateError(
+                        "Request body required", "MISSING_BODY"));
+            }
 
             if (string.IsNullOrWhiteSpace(req.Name) ||
                 string.IsNullOrWhiteSpace(req.Contact) ||
                 string.IsNullOrWhiteSpace(req.Email) ||
                 req.Amount <= 0)
             {
-                return Content(HttpStatusCode.BadRequest,
+                return Content(
+                    HttpStatusCode.BadRequest,
                     ApiResponse<object>.CreateError(
                         "name, contact, email and amount are required",
                         "INVALID_PAYMENT_REQUEST"));
@@ -486,97 +655,208 @@ namespace SmkcApi.Controllers
 
             try
             {
-                var keyId = ConfigurationManager.AppSettings["Razorpay_KeyId"];
-                var secret = ConfigurationManager.AppSettings["Razorpay_KeySecret"];
-                var baseUrl = ConfigurationManager.AppSettings["Razorpay_PaymentLinkBaseUrl"] ?? "https://api.razorpay.com/v1/payment_links/";
-                var callbackUrl = !string.IsNullOrWhiteSpace(req.CallbackUrl)
-                    ? req.CallbackUrl
-                    : (ConfigurationManager.AppSettings["Razorpay_CallbackUrl"] ?? "https://smkc.gov.in/razorpayresponse.aspx");
+                var keyId = ConfigurationManager.AppSettings[
+                    "Razorpay_KeyId"];
 
-                if (string.IsNullOrWhiteSpace(keyId) || string.IsNullOrWhiteSpace(secret))
+                var secret = ConfigurationManager.AppSettings[
+                    "Razorpay_KeySecret"];
+
+                var baseUrl = ConfigurationManager.AppSettings[
+                    "Razorpay_PaymentLinkBaseUrl"];
+
+                if (string.IsNullOrWhiteSpace(baseUrl))
                 {
-                    return Content(HttpStatusCode.InternalServerError,
-                        ApiResponse<object>.CreateError("Razorpay key configuration missing", "RAZORPAY_CONFIG_MISSING"));
+                    baseUrl =
+                        "https://api.razorpay.com/v1/payment_links";
                 }
 
-                var connectionNumber = !string.IsNullOrWhiteSpace(req.ConnectionNumber)
-                    ? req.ConnectionNumber
-                    : req.ConnectionNo.ToString();
+                if (string.IsNullOrWhiteSpace(keyId) ||
+                    string.IsNullOrWhiteSpace(secret))
+                {
+                    return Content(
+                        HttpStatusCode.InternalServerError,
+                        ApiResponse<object>.CreateError(
+                            "Razorpay configuration missing",
+                            "RAZORPAY_CONFIG_MISSING"));
+                }
 
-                var amountInPaise = req.AmountInPaise > 0
+                // Use a server-controlled callback URL.
+                // Do not accept an arbitrary callback from the caller.
+                var callbackUrl = ConfigurationManager.AppSettings[
+                    "Razorpay_CallbackUrl"];
+
+                if (string.IsNullOrWhiteSpace(callbackUrl))
+                {
+                    callbackUrl =
+                        "https://smkc.gov.in/razorpayresponse.aspx";
+                }
+
+                string connectionNumber =
+                    !string.IsNullOrWhiteSpace(req.ConnectionNumber)
+                        ? req.ConnectionNumber.Trim()
+                        : req.ConnectionNo.ToString();
+
+                if (string.IsNullOrWhiteSpace(connectionNumber))
+                {
+                    return Content(
+                        HttpStatusCode.BadRequest,
+                        ApiResponse<object>.CreateError(
+                            "Connection number required",
+                            "INVALID_CONNECTION"));
+                }
+
+                // Amount is converted from INR to paise.
+                // Use checked conversion to reject amounts
+                // that exceed Int64 range.
+                long amountInPaise = req.AmountInPaise > 0
                     ? req.AmountInPaise
-                    : Convert.ToInt64(Math.Round(req.Amount * 100m));
+                    : checked((long)Math.Round(
+                        req.Amount * 100m, 0,
+                        MidpointRounding.AwayFromZero));
 
-                var referenceId = !string.IsNullOrWhiteSpace(req.ReferenceId)
-                    ? req.ReferenceId
-                    : ("WT-" + connectionNumber + "-" + DateTime.UtcNow.ToString("yyyyMMddHHmmssfff"));
+                if (amountInPaise <= 0)
+                {
+                    return Content(
+                        HttpStatusCode.BadRequest,
+                        ApiResponse<object>.CreateError(
+                            "Invalid payment amount",
+                            "INVALID_AMOUNT"));
+                }
 
-                var description = !string.IsNullOrWhiteSpace(req.Description)
-                    ? req.Description
-                    : ("Water Tax Payment for Connection #" + connectionNumber);
+                string referenceId =
+                    !string.IsNullOrWhiteSpace(req.ReferenceId)
+                        ? req.ReferenceId.Trim()
+                        : "WT-" + connectionNumber + "-" +
+                          DateTime.UtcNow.ToString(
+                              "yyyyMMddHHmmssfff");
 
-                // Razorpay requires expire_by to be at least 15 minutes in the future.
-                // Use a small safety buffer to avoid edge-case failures during request timing.
-                var expireBy = (long)(DateTime.UtcNow.AddMinutes(16)
-                    .Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc))
-                    .TotalSeconds);
+                if (referenceId.Length > 40)
+                {
+                    return Content(
+                        HttpStatusCode.BadRequest,
+                        ApiResponse<object>.CreateError(
+                            "Payment reference exceeds 40 characters",
+                            "INVALID_REFERENCE"));
+                }
+
+                string description =
+                    !string.IsNullOrWhiteSpace(req.Description)
+                        ? req.Description
+                        : "Water Tax Payment for Connection #" +
+                          connectionNumber;
+
+                long expireBy = (long)(
+                    DateTime.UtcNow.AddMinutes(16) -
+                    new DateTime(
+                        1970, 1, 1, 0, 0, 0,
+                        DateTimeKind.Utc)
+                ).TotalSeconds;
 
                 var payload = new JObject
                 {
                     ["amount"] = amountInPaise,
-                    ["currency"] = string.IsNullOrWhiteSpace(req.Currency) ? "INR" : req.Currency,
+                    ["currency"] =
+                        string.IsNullOrWhiteSpace(req.Currency)
+                            ? "INR"
+                            : req.Currency,
+
                     ["accept_partial"] = false,
-                    ["first_min_partial_amount"] = 0,
+
                     ["expire_by"] = expireBy,
+
                     ["reference_id"] = referenceId,
+
                     ["description"] = description,
+
                     ["customer"] = new JObject
                     {
                         ["name"] = req.Name,
                         ["contact"] = req.Contact,
                         ["email"] = req.Email
                     },
+
                     ["notify"] = new JObject
                     {
                         ["sms"] = true,
                         ["email"] = true
                     },
+
                     ["reminder_enable"] = true,
+
                     ["notes"] = new JObject
                     {
                         ["policy_name"] = "Water tax payment",
                         ["connection_no"] = connectionNumber
                     },
+
                     ["callback_url"] = callbackUrl,
                     ["callback_method"] = "get"
                 };
 
-                using (var client = new HttpClient())
-                {
-                    var authValue = Convert.ToBase64String(Encoding.UTF8.GetBytes(keyId + ":" + secret));
-                    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", authValue);
-                    client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-
-                    var requestContent = new StringContent(payload.ToString(), Encoding.UTF8, "application/json");
-                    var response = await client.PostAsync(baseUrl, requestContent);
-                    var responseText = await response.Content.ReadAsStringAsync();
-
-                    if (!response.IsSuccessStatusCode)
+                // Escape non-ASCII characters so the curl
+                // stdin configuration can be written safely
+                // with the .NET Framework default encoding.
+                string jsonBody = JsonConvert.SerializeObject(
+                    payload,
+                    Formatting.None,
+                    new JsonSerializerSettings
                     {
-                        return Content(response.StatusCode,
-                            ApiResponse<object>.CreateError("Razorpay error: " + responseText, "RAZORPAY_PAYMENT_LINK_FAILED"));
-                    }
+                        StringEscapeHandling =
+                            StringEscapeHandling.EscapeNonAscii
+                    });
 
-                    var razorResponse = JObject.Parse(responseText);
-                    return Ok(razorResponse);
+                Trace.TraceInformation(
+                    "[WaterController] Creating Razorpay link. " +
+                    "Reference: " + referenceId);
+
+                RazorpayCurlResult result =
+                    await RazorpayCurlClient.PostJsonAsync(
+                        baseUrl,
+                        keyId,
+                        secret,
+                        jsonBody);
+
+                if (result.StatusCode < 200 ||
+                    result.StatusCode >= 300)
+                {
+                    Trace.TraceWarning(
+                        "[WaterController] Razorpay rejected link. " +
+                        "Reference: " + referenceId +
+                        "; HTTP: " + result.StatusCode);
+
+                    return Content(
+                        (HttpStatusCode)result.StatusCode,
+                        ApiResponse<object>.CreateError(
+                            "Razorpay could not create the payment link. " +
+                            "HTTP " + result.StatusCode,
+                            "RAZORPAY_PAYMENT_LINK_FAILED"));
                 }
+
+                JObject razorResponse =
+                    JObject.Parse(result.Body);
+
+                Trace.TraceInformation(
+                    "[WaterController] Razorpay link created. " +
+                    "Reference: " + referenceId);
+
+                return Ok(razorResponse);
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Trace.TraceError("[WaterController] Razorpay payment link creation failed. Connection: " + req.ConnectionNo + ", Error: " + ex);
-                return Content(HttpStatusCode.InternalServerError,
-                    ApiResponse<object>.CreateError("Failed to create payment link", "PAYMENT_LINK_ERROR"));
+                Trace.TraceError(
+                    "[WaterController] Razorpay link creation failed. " +
+                    "Connection: " + req.ConnectionNo +
+                    "; Error: " + ex);
+
+                return Content(
+                    HttpStatusCode.InternalServerError,
+                    ApiResponse<object>.CreateError(
+                        "Payment-link creation failed. " +
+                        "Please verify the transaction status " +
+                        "before retrying. " + ex.Message + "--"+ex.StackTrace,
+                        "PAYMENT_LINK_ERROR"));
             }
         }
+
     }
 }

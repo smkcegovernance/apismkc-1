@@ -20,9 +20,9 @@ using SmkcApi.Controllers.GAD; // for GAD Work Proposal controller
 using SmkcApi.Repositories.GAD; // for GAD Work Proposal repository
 using SmkcApi.Repositories.UserRights; // for User Rights repository
 using SmkcApi.Repositories.Departments; // for Departments repository
-using SmkcApi.Repositories.CentralEstablishment; // for Central Establishment repository
+//using SmkcApi.Repositories.CentralEstablishment; // for Central Establishment repository
 using SmkcApi.Controllers.WomenChildWelfare; // for SingleWomenRegistrationController
-using SmkcApi.Controllers.CentralEstablishment; // for Central Establishment controller
+//using SmkcApi.Controllers.CentralEstablishment; // for Central Establishment controller
 
 namespace SmkcApi.App_Start
 {
@@ -53,7 +53,7 @@ namespace SmkcApi.App_Start
             RegisterGadWorkOrder();
             RegisterUserRights();
             RegisterDepartments();
-            RegisterCentralEstablishment();
+          //  RegisterCentralEstablishment();
         }
 
         /// <summary>
@@ -421,15 +421,15 @@ namespace SmkcApi.App_Start
             );
         }
 
-        private void RegisterCentralEstablishment()
-        {
-            var pmsConnFactory = new SmkcApi.Repositories.OracleConnectionFactory("OracleDb");
+        //private void RegisterCentralEstablishment()
+        //{
+        //    var pmsConnFactory = new SmkcApi.Repositories.OracleConnectionFactory("OracleDb");
 
-            _factories[typeof(ICentralEstablishmentRepository)] = () => new CentralEstablishmentRepository(pmsConnFactory);
-            _factories[typeof(CentralEstablishmentController)] = () => new CentralEstablishmentController(
-                GetService(typeof(ICentralEstablishmentRepository)) as ICentralEstablishmentRepository
-            );
-        }
+        //    _factories[typeof(ICentralEstablishmentRepository)] = () => new CentralEstablishmentRepository(pmsConnFactory);
+        //    _factories[typeof(CentralEstablishmentController)] = () => new CentralEstablishmentController(
+        //        GetService(typeof(ICentralEstablishmentRepository)) as ICentralEstablishmentRepository
+        //    );
+        //}
 
         public object GetService(Type serviceType)
         {

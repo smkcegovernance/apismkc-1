@@ -1,4 +1,5 @@
 using System;
+using System.Net;
 using System.Web;
 using System.Web.Http;
 using System.Web.Routing;
@@ -9,6 +10,9 @@ namespace SmkcApi
     {
         protected void Application_Start()
         {
+            // Force TLS 1.2 for outgoing HTTPS API requests (Razorpay)
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+
             // Suppress default route registration for MVC
             RouteTable.Routes.RouteExistingFiles = false;
             

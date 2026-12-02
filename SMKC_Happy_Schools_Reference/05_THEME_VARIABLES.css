@@ -1,0 +1,62 @@
+:root {
+  /* Verified ERP brand and neutral tokens */
+  --smkc-brand-primary: #c0392b;
+  --smkc-brand-primary-dark: #962d22;
+  --smkc-brand-secondary: #d4af37;
+  --smkc-brand-cta: #e74c3c;
+  --smkc-brand-cta-hover: #c0392b;
+  --smkc-white: #fdfefe;
+  --smkc-gray-50: #f2f3f4;
+  --smkc-gray-100: #e8eaeb;
+  --smkc-gray-200: #ccd1d1;
+  --smkc-text-muted: #7b7d7d;
+  --smkc-text-body: #4a5568;
+  --smkc-heading: #2c3e50;
+  --smkc-dark: #1a252f;
+  --smkc-surface: #fdfefe;
+  --smkc-surface-soft: #f2f3f4;
+  --smkc-border: #e8eaeb;
+
+  /* Verified recurring semantic colours, normalised for reuse */
+  --smkc-success: #2e7d32;
+  --smkc-warning: #f57f17;
+  --smkc-error: #b42318;
+  --smkc-info: #1565c0;
+
+  --smkc-font-ui: "Segoe UI", system-ui, -apple-system, sans-serif;
+  /* Proposed bilingual fallback; load Noto Sans Devanagari only after font approval. */
+  --smkc-font-devanagari: "Noto Sans Devanagari", "Nirmala UI", Mangal, sans-serif;
+  --smkc-radius-input: 10px;
+  --smkc-radius-button: 12px;
+  --smkc-radius-card: 16px;
+  --smkc-radius-dialog: 24px;
+  --smkc-shadow-card: 0 1px 4px rgba(44, 62, 80, 0.06);
+  --smkc-shadow-card-hover: 0 8px 22px rgba(26, 37, 47, 0.12);
+  --smkc-focus-ring: 0 0 0 3px rgba(192, 57, 43, 0.11);
+  --smkc-content-max: 1440px;
+}
+
+body {
+  font-family: var(--smkc-font-ui);
+  background: var(--smkc-gray-50);
+  color: var(--smkc-heading);
+  -webkit-font-smoothing: antialiased;
+}
+
+:lang(mr), :lang(hi) { font-family: var(--smkc-font-devanagari); }
+
+:focus-visible {
+  outline: 2px solid var(--smkc-brand-primary);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Dark mode is intentionally absent: the source ERP has no verified dark theme. */
