@@ -633,6 +633,12 @@
   <ItemGroup>
     <None Include="packages.config" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="SMKC.eParticipation.Api\SMKC.eParticipation.Api.csproj">
+      <Project>{7D8F4B6A-0F4E-4D21-9A32-41E3C7B9A4D2}</Project>
+      <Name>SMKC.eParticipation.Api</Name>
+    </ProjectReference>
+  </ItemGroup>
   <PropertyGroup>
     <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
     <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>

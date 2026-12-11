@@ -376,7 +376,8 @@ namespace SmkcApi.Repositories.BudgetBook
                 ) r ON r.ULB_CODE = b.ULB_CODE
                    AND r.BOOKENTRYNO = b.BOOKENTRYNO
                    AND r.RN = 1
-                WHERE b.ULB_CODE = :ulb_code AND b.BOOKENTRYNO = :book_entry_no";
+                WHERE b.ULB_CODE = :ulb_code
+                  AND (b.BOOKENTRYNO = :book_entry_no OR b.FINALBOOKENTRYNO = :book_entry_no)";
 
             using (var conn = _connectionFactory.CreateAbas())
             using (var cmd = new OracleCommand(sql, conn))
