@@ -59,7 +59,9 @@ namespace SmkcApi.Security
             "/api/gad/budget-cap",      // GAD budget cap management — accounts dept only
             "/api/gad/samaj",           // GAD samaj work orders — internal ERP use, no API key needed
             "/api/gad/work-order",      // GAD work orders — internal ERP use, no API key needed
-            "/api/user-rights"          // ERP user rights management — internal admin use, no API key needed
+            "/api/user-rights",         // ERP user rights management — internal admin use, no API key needed
+            "/api/v1/eparticipation",   // e-Participation public catalogue and health routes
+            "/eparticipation"           // e-Participation dedicated prefixed route surface
         };
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)

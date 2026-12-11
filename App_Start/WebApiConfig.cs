@@ -51,6 +51,9 @@ namespace SmkcApi
                 System.Diagnostics.Trace.TraceWarning(
                     "API key authentication is disabled via config. Protected endpoints with [ShaAuthentication] will return 401.");
             }
+
+            // e-Participation service identity. It is separate from the existing SMKC API-key/SHA handlers.
+            config.MessageHandlers.Add(new SMKC.eParticipation.Api.Security.PortalAuthenticationHandler());
         }
 
         private static bool IsApiKeyAuthenticationEnabled()
