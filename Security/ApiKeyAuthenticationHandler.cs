@@ -60,6 +60,7 @@ namespace SmkcApi.Security
             "/api/gad/samaj",           // GAD samaj work orders — internal ERP use, no API key needed
             "/api/gad/work-order",      // GAD work orders — internal ERP use, no API key needed
             "/api/user-rights",         // ERP user rights management — internal admin use, no API key needed
+            "/api/v1",                  // New e-Participation contract; portal handler applies its own rules
             "/api/v1/eparticipation",   // e-Participation public catalogue and health routes
             "/eparticipation"           // e-Participation dedicated prefixed route surface
         };

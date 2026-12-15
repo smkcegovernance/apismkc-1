@@ -34,14 +34,6 @@ namespace SmkcApi
                         c.IncludeXmlComments(xmlFile);
                     }
 
-                    var eParticipationXmlFile = System.IO.Path.Combine(
-                        System.AppDomain.CurrentDomain.BaseDirectory,
-                        "bin", "SMKC.eParticipation.Api.xml");
-                    if (System.IO.File.Exists(eParticipationXmlFile))
-                    {
-                        c.IncludeXmlComments(eParticipationXmlFile);
-                    }
-
                     // Describe the API-Key / SHA authentication scheme so Swagger UI shows
                     // the "Authorize" button and lets testers supply the required headers.
                     c.ApiKey("X-Api-Key")
