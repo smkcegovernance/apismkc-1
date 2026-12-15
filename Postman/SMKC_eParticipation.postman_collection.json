@@ -1,0 +1,418 @@
+{
+  "info": {
+    "_postman_id": "a2b5cc2e-7d1a-4fd8-a982-6b6b4a42b4f0",
+    "name": "SMKC e-Participation API",
+    "description": "Postman collection for the e-Participation endpoints hosted inside the root SmkcApi project. Use local variables for test credentials only. The sample application submission requires registration to be opened in WCWC.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:57031", "type": "string" },
+    { "key": "portalClientId", "value": "smkc-ep-portal", "type": "string" },
+    { "key": "portalClientSecret", "value": "1234", "type": "string" },
+    { "key": "adminToken", "value": "", "type": "string" },
+    { "key": "applicationNumber", "value": "", "type": "string" },
+    { "key": "challengeId", "value": "", "type": "string" },
+    { "key": "syntheticTestOtp", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Public API",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/health"
+          },
+          "response": [
+            {
+              "name": "200 Healthy",
+              "originalRequest": { "method": "GET", "url": "{{baseUrl}}/api/v1/health" },
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"ok\": true,\n  \"data\": {\n    \"status\": \"available\",\n    \"apiVersion\": \"v1\",\n    \"databaseHealthy\": true\n  },\n  \"correlationId\": \"sample-correlation-id\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Programmes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/programmes"
+          },
+          "response": []
+        },
+        {
+          "name": "Programme Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/programmes/SMKC-WCD-SKILL-2026"
+          },
+          "response": []
+        },
+        {
+          "name": "Programme Courses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/programmes/SMKC-WCD-SKILL-2026/courses"
+          },
+          "response": []
+        },
+        {
+          "name": "Course Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/courses/tally-basic"
+          },
+          "response": []
+        },
+        {
+          "name": "Course Availability",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/courses/tally-basic/availability"
+          },
+          "response": [
+            {
+              "name": "200 Registration Not Yet Open",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"ok\": true,\n  \"data\": {\n    \"courseSlug\": \"tally-basic\",\n    \"isOpen\": false,\n    \"reasonCode\": \"NOT_YET_OPEN\"\n  },\n  \"correlationId\": \"sample-correlation-id\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Submit Application",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.data && body.data.acknowledgement) {",
+                  "    pm.collectionVariables.set('applicationNumber', body.data.acknowledgement.applicationNumber);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-EP-Client-ID", "value": "{{portalClientId}}" },
+              { "key": "X-EP-Client-Secret", "value": "{{portalClientSecret}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idempotencyKey\": \"POSTMAN-EP-2026-000001\",\n  \"programmeCode\": \"SMKC-WCD-SKILL-2026\",\n  \"courseSlug\": \"tally-basic\",\n  \"applicant\": {\n    \"fullName\": \"Synthetic Postman Applicant\",\n    \"genderCode\": \"F\",\n    \"dateOfBirthIso\": \"1999-06-15\",\n    \"mobileNumber\": \"9000000000\",\n    \"emailAddress\": \"postman@example.invalid\",\n    \"highestEducationCode\": \"HSC\",\n    \"addressLine\": \"Synthetic Test Address, Sangli\",\n    \"claimedCityCode\": \"SMKC\",\n    \"pinCode\": \"416416\",\n    \"residenceProofType\": \"LOCAL_RESIDENCE\"\n  },\n  \"eligibilityResponses\": [\n    {\n      \"criterionId\": \"SMKC-SKILL-01-crit-1\",\n      \"answerCode\": \"yes\",\n      \"selectedEducationCode\": \"HSC\"\n    },\n    {\n      \"criterionId\": \"SMKC-SKILL-01-crit-2\",\n      \"answerCode\": \"yes\"\n    },\n    {\n      \"criterionId\": \"SMKC-SKILL-01-crit-3\",\n      \"answerCode\": \"yes\"\n    },\n    {\n      \"criterionId\": \"SMKC-SKILL-01-crit-4\",\n      \"answerCode\": \"yes\"\n    },\n    {\n      \"criterionId\": \"SMKC-SKILL-01-crit-5\",\n      \"answerCode\": \"acknowledged\"\n    }\n  ],\n  \"documents\": [\n    {\n      \"docRequirementId\": \"SMKC-SKILL-01-doc-doc-identity-aadhaar\",\n      \"originalFileName\": \"synthetic-id.pdf\",\n      \"contentType\": \"application/pdf\",\n      \"fileSizeBytes\": 1024,\n      \"sha256Digest\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n      \"isApplicable\": true\n    }\n  ],\n  \"declarationAccepted\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/applications"
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"ok\": true,\n  \"data\": {\n    \"replayedFromIdempotency\": false,\n    \"acknowledgement\": {\n      \"applicationNumber\": \"SMKC-2026-000001\",\n      \"programmeCode\": \"SMKC-WCD-SKILL-2026\",\n      \"programmeNameMr\": \"महिला कौशल्य प्रशिक्षण कार्यक्रम\",\n      \"programmeNameEn\": \"Women's Skill Training Programme\",\n      \"courseCode\": \"SMKC-SKILL-01\",\n      \"courseSlug\": \"tally-basic\",\n      \"courseName\": \"Tally Basic\",\n      \"applicantDisplayName\": \"Synthetic Postman Applicant\",\n      \"submittedAtIso\": \"2026-12-14T10:30:00.0000000Z\",\n      \"status\": \"SUBMITTED\"\n    }\n  },\n  \"correlationId\": \"sample-correlation-id\"\n}"
+            },
+            {
+              "name": "400 Registration Not Open",
+              "status": "Bad Request",
+              "code": 400,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"ok\": false,\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"messageEn\": \"Registration is not yet open\",\n    \"messageMr\": \"Registration is not yet open\",\n    \"correlationId\": \"sample-correlation-id\",\n    \"fieldErrors\": {}\n  }\n}"
+            },
+            {
+              "name": "409 Idempotency Conflict",
+              "status": "Conflict",
+              "code": 409,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"ok\": false,\n  \"error\": {\n    \"code\": \"CAPACITY_OR_IDEMPOTENCY_CONFLICT\",\n    \"messageEn\": \"The idempotency key has already been used with a different payload\",\n    \"messageMr\": \"The idempotency key has already been used with a different payload\",\n    \"correlationId\": \"sample-correlation-id\",\n    \"fieldErrors\": {}\n  }\n}"
+            },
+            {
+              "name": "401 Portal Credentials Invalid",
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"code\": \"PORTAL_UNAUTHORIZED\",\n  \"messageEn\": \"Authorized e-Participation portal identity is required\",\n  \"messageMr\": \"मान्य पोर्टल ओळख आवश्यक आहे\",\n  \"fieldErrors\": {},\n  \"correlationId\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Acknowledgement",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/applications/{{applicationNumber}}/acknowledgement"
+          },
+          "response": []
+        },
+        {
+          "name": "Request Tracking Challenge",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  pm.collectionVariables.set('challengeId', body.data.challengeId);",
+                  "  if (body.data.syntheticTestOtp) pm.collectionVariables.set('syntheticTestOtp', body.data.syntheticTestOtp);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-EP-Client-ID", "value": "{{portalClientId}}" },
+              { "key": "X-EP-Client-Secret", "value": "{{portalClientSecret}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"applicationNumber\": \"{{applicationNumber}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/applications/track/challenge"
+          },
+          "response": []
+        },
+        {
+          "name": "Verify and Track",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-EP-Client-ID", "value": "{{portalClientId}}" },
+              { "key": "X-EP-Client-Secret", "value": "{{portalClientSecret}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"applicationNumber\": \"{{applicationNumber}}\",\n  \"challengeId\": \"{{challengeId}}\",\n  \"otpCode\": \"{{syntheticTestOtp}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/applications/track"
+          },
+          "response": [
+            {
+              "name": "400 Invalid OTP",
+              "status": "Bad Request",
+              "code": 400,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"ok\": false,\n  \"error\": {\n    \"code\": \"TRACKING_VERIFICATION_FAILED\",\n    \"messageEn\": \"Invalid verification code\",\n    \"messageMr\": \"Invalid verification code\",\n    \"correlationId\": \"sample-correlation-id\",\n    \"fieldErrors\": {}\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin API",
+      "item": [
+        {
+          "name": "Admin Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  pm.collectionVariables.set('adminToken', body.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-EP-Client-ID", "value": "{{portalClientId}}" },
+              { "key": "X-EP-Client-Secret", "value": "{{portalClientSecret}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"test.officer\",\n  \"password\": \"Test@1234\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          },
+          "response": [
+            {
+              "name": "200 Login Successful",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"ok\": true,\n  \"data\": {\n    \"authenticated\": true,\n    \"token\": \"opaque-session-token\",\n    \"csrfToken\": \"csrf-token\",\n    \"user\": {\n      \"userId\": 1,\n      \"username\": \"test.officer\",\n      \"displayNameMr\": \"विभागीय परीक्षण अधिकारी\",\n      \"displayNameEn\": \"Departmental Test Officer\",\n      \"accountStatus\": \"ACTIVE\",\n      \"departmentCode\": \"WCD\",\n      \"isSynthetic\": true,\n      \"roles\": [\"DEPARTMENT_ADMIN\"],\n      \"effectivePermissions\": [\"dashboard:view\", \"applications:view\"],\n      \"allowedProgrammeCodes\": [\"SMKC-WCD-SKILL-2026\"]\n    }\n  },\n  \"correlationId\": \"sample-correlation-id\"\n}"
+            },
+            {
+              "name": "401 Invalid Login",
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"ok\": false,\n  \"error\": {\n    \"code\": \"AUTHENTICATION_FAILED\",\n    \"messageEn\": \"Invalid User ID or password\",\n    \"messageMr\": \"Invalid User ID or password\",\n    \"correlationId\": \"sample-correlation-id\",\n    \"fieldErrors\": {}\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Current Session",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/v1/auth/session"
+          },
+          "response": []
+        },
+        {
+          "name": "Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/v1/admin/dashboard?programmeCode=SMKC-WCD-SKILL-2026"
+          },
+          "response": []
+        },
+        {
+          "name": "Applications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/v1/admin/applications?programmeCode=SMKC-WCD-SKILL-2026"
+          },
+          "response": []
+        },
+        {
+          "name": "Application Detail",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/v1/admin/applications/{{applicationNumber}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Start Scrutiny",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/v1/admin/applications/{{applicationNumber}}/start-scrutiny"
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Eligibility",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"VERIFIED\",\n  \"remarks\": \"Document and criterion reviewed during Postman test.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/admin/applications/{{applicationNumber}}/eligibility/SMKC-SKILL-01-crit-1"
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Document",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"VERIFIED\",\n  \"remarks\": \"Document metadata reviewed.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/admin/applications/{{applicationNumber}}/documents/SMKC-SKILL-01-doc-doc-identity-aadhaar"
+          },
+          "response": []
+        },
+        {
+          "name": "Accept Application",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/v1/admin/applications/{{applicationNumber}}/accept"
+          },
+          "response": []
+        },
+        {
+          "name": "Reject Application",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rejectionReason\": \"Synthetic test rejection: eligibility requirement not met.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/admin/applications/{{applicationNumber}}/reject"
+          },
+          "response": [
+            {
+              "name": "400 Reason Required",
+              "status": "Bad Request",
+              "code": 400,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"ok\": false,\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"messageEn\": \"Rejection reason is required\",\n    \"messageMr\": \"Rejection reason is required\",\n    \"correlationId\": \"sample-correlation-id\",\n    \"fieldErrors\": {}\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Programme Report",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/v1/admin/reports/programme?programmeCode=SMKC-WCD-SKILL-2026"
+          },
+          "response": []
+        },
+        {
+          "name": "Course Report",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/v1/admin/reports/courses?programmeCode=SMKC-WCD-SKILL-2026"
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/v1/auth/logout"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

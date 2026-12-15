@@ -619,6 +619,32 @@
     <Compile Include="Repositories\GAD\GadWorkOrderRepository.cs" />
     <Compile Include="Controllers\GAD\GadWorkOrderController.cs" />
     <Compile Include="Controllers\WomenChildWelfare\SingleWomenRegistrationController.cs" />
+    <Compile Include="Controllers\EParticipation\ApiV1Controller.cs" />
+    <Compile Include="Controllers\EParticipation\ApplicationController.cs" />
+    <Compile Include="Controllers\EParticipation\EParticipationPublicController.cs" />
+    <Compile Include="Controllers\EParticipation\HealthController.cs" />
+    <Compile Include="Controllers\EParticipation\ProgrammeController.cs" />
+    <Compile Include="Models\EParticipation\ApiErrorResponse.cs" />
+    <Compile Include="Models\EParticipation\ApiV1Models.cs" />
+    <Compile Include="Models\EParticipation\ApiV1WorkflowModels.cs" />
+    <Compile Include="Models\EParticipation\EpDtos.cs" />
+    <Compile Include="Models\EParticipation\EpExceptions.cs" />
+    <Compile Include="Repositories\EParticipation\EpApiV1Repository.cs" />
+    <Compile Include="Repositories\EParticipation\EpApplicationRepository.cs" />
+    <Compile Include="Repositories\EParticipation\EpProgrammeRepository.cs" />
+    <Compile Include="Repositories\EParticipation\EpWorkflowRepository.cs" />
+    <Compile Include="Repositories\EParticipation\IEpApiV1Repository.cs" />
+    <Compile Include="Repositories\EParticipation\IEpApplicationRepository.cs" />
+    <Compile Include="Repositories\EParticipation\IEpProgrammeRepository.cs" />
+    <Compile Include="Repositories\EParticipation\OracleEpConnectionFactory.cs" />
+    <Compile Include="Security\EParticipation\CorrelationIdHandler.cs" />
+    <Compile Include="Security\EParticipation\EpUnhandledExceptionFilter.cs" />
+    <Compile Include="Security\EParticipation\PortalAuthenticationHandler.cs" />
+    <Compile Include="Services\EParticipation\EpApplicationService.cs" />
+    <Compile Include="Services\EParticipation\EpProgrammeService.cs" />
+    <Compile Include="Services\EParticipation\IEpApplicationService.cs" />
+    <Compile Include="Services\EParticipation\IEpProgrammeService.cs" />
+    <Compile Include="Services\EParticipation\EpDocumentStorageService.cs" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
@@ -632,12 +658,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="SMKC.eParticipation.Api\SMKC.eParticipation.Api.csproj">
-      <Project>{7D8F4B6A-0F4E-4D21-9A32-41E3C7B9A4D2}</Project>
-      <Name>SMKC.eParticipation.Api</Name>
-    </ProjectReference>
   </ItemGroup>
   <PropertyGroup>
     <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>

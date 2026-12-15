@@ -1,0 +1,65 @@
+-- Add-only alignment for application workflow, verification, and session contracts.
+
+SET DEFINE OFF;
+
+BEGIN
+  FOR c IN (
+    SELECT 'EP_APPLICANT' table_name, 'HIGHEST_EDUCATION_CODE' column_name, 'VARCHAR2(60)' data_type FROM dual UNION ALL
+    SELECT 'EP_APPLICANT', 'CLAIMED_CITY_CODE', 'VARCHAR2(40)' FROM dual UNION ALL
+    SELECT 'EP_APPLICANT', 'PIN_CODE', 'VARCHAR2(10)' FROM dual UNION ALL
+    SELECT 'EP_APPLICANT', 'RESIDENCE_PROOF_TYPE', 'VARCHAR2(60)' FROM dual UNION ALL
+    SELECT 'EP_APPLICANT', 'CALCULATED_AGE', 'NUMBER(3)' FROM dual UNION ALL
+    SELECT 'EP_ADMIN_USER', 'DISPLAY_NAME_MR', 'NVARCHAR2(300)' FROM dual UNION ALL
+    SELECT 'EP_ADMIN_USER', 'DISPLAY_NAME_EN', 'VARCHAR2(300)' FROM dual UNION ALL
+    SELECT 'EP_ADMIN_USER', 'DEPARTMENT_CODE', 'VARCHAR2(40)' FROM dual UNION ALL
+    SELECT 'EP_ADMIN_USER', 'PERMISSION_VERSION', 'NUMBER(10) DEFAULT 1' FROM dual UNION ALL
+    SELECT 'EP_ADMIN_USER', 'IS_SYNTHETIC', 'NUMBER(1) DEFAULT 0' FROM dual UNION ALL
+    SELECT 'EP_SESSION', 'CSRF_TOKEN', 'VARCHAR2(128)' FROM dual UNION ALL
+    SELECT 'EP_STATUS_HISTORY', 'REASON_MR', 'CLOB' FROM dual UNION ALL
+    SELECT 'EP_STATUS_HISTORY', 'REASON_EN', 'CLOB' FROM dual
+  ) LOOP
+    DECLARE
+      v_exists NUMBER;
+    BEGIN
+      SELECT COUNT(*) INTO v_exists
+      FROM all_tab_columns
+      WHERE owner = 'WCWC' AND table_name = c.table_name AND column_name = c.column_name;
+      IF v_exists = 0 THEN
+        EXECUTE IMMEDIATE 'ALTER TABLE WCWC.' || c.table_name || ' ADD ' || c.column_name || ' ' || c.data_type;
+      END IF;
+    END;
+  END LOOP;
+END;
+/
+
+BEGIN
+  INSERT INTO WCWC.EP_ROLE (ROLE_CODE, NAME_EN, NAME_MR, IS_ACTIVE)
+  SELECT 'DEPARTMENT_ADMIN', 'Department Administrator', N'विभागीय प्रशासक', 1 FROM dual
+  WHERE NOT EXISTS (SELECT 1 FROM WCWC.EP_ROLE WHERE ROLE_CODE = 'DEPARTMENT_ADMIN');
+
+  INSERT INTO WCWC.EP_PERMISSION (PERMISSION_CODE, NAME_EN, NAME_MR, IS_ACTIVE)
+  SELECT p.code, p.code, N'परवानगी', 1 FROM (
+    SELECT 'dashboard:view' code FROM dual UNION ALL
+    SELECT 'applications:view' FROM dual UNION ALL
+    SELECT 'applications:view_applicant_details' FROM dual UNION ALL
+    SELECT 'applications:view_documents' FROM dual UNION ALL
+    SELECT 'scrutiny:start' FROM dual UNION ALL
+    SELECT 'scrutiny:verify_eligibility' FROM dual UNION ALL
+    SELECT 'scrutiny:verify_documents' FROM dual UNION ALL
+    SELECT 'applications:accept' FROM dual UNION ALL
+    SELECT 'applications:reject' FROM dual UNION ALL
+    SELECT 'reports:view' FROM dual
+  ) p
+  WHERE NOT EXISTS (SELECT 1 FROM WCWC.EP_PERMISSION x WHERE x.PERMISSION_CODE = p.code);
+
+  INSERT INTO WCWC.EP_ROLE_PERMISSION (ROLE_ID, PERMISSION_ID)
+  SELECT r.ROLE_ID, p.PERMISSION_ID
+  FROM WCWC.EP_ROLE r
+  CROSS JOIN WCWC.EP_PERMISSION p
+  WHERE r.ROLE_CODE = 'DEPARTMENT_ADMIN'
+    AND NOT EXISTS (
+      SELECT 1 FROM WCWC.EP_ROLE_PERMISSION rp
+      WHERE rp.ROLE_ID = r.ROLE_ID AND rp.PERMISSION_ID = p.PERMISSION_ID
+    );
+END;
+/

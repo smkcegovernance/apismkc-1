@@ -1,0 +1,210 @@
+@baseUrl = http://localhost:5000
+@clientId = CHANGE_ME
+@clientSecret = CHANGE_ME
+@idempotencyKey = DEMO-EP-2026-000001
+@adminToken = replace-with-login-token
+
+### Health
+GET {{baseUrl}}/api/v1/eparticipation/health
+
+### Programme list
+GET {{baseUrl}}/api/v1/eparticipation/programmes
+X-EP-Client-ID: {{clientId}}
+X-EP-Client-Secret: {{clientSecret}}
+
+### Programme detail
+GET {{baseUrl}}/api/v1/eparticipation/programmes/SMKC-WCD-SKILL-2026
+X-EP-Client-ID: {{clientId}}
+X-EP-Client-Secret: {{clientSecret}}
+
+### Course list
+GET {{baseUrl}}/api/v1/eparticipation/programmes/SMKC-WCD-SKILL-2026/courses
+X-EP-Client-ID: {{clientId}}
+X-EP-Client-Secret: {{clientSecret}}
+
+### Course detail
+GET {{baseUrl}}/api/v1/eparticipation/courses/demo-course
+X-EP-Client-ID: {{clientId}}
+X-EP-Client-Secret: {{clientSecret}}
+
+### Submit application
+POST {{baseUrl}}/api/v1/eparticipation/applications
+Content-Type: application/json
+Idempotency-Key: {{idempotencyKey}}
+X-EP-Client-ID: {{clientId}}
+X-EP-Client-Secret: {{clientSecret}}
+
+{
+  "programmeCode": "SMKC-WCD-SKILL-2026",
+  "courseSlug": "demo-course",
+  "applicant": {
+    "fullName": "Demo Citizen",
+    "fullNameMr": "डेमो नागरिक",
+    "mobileNumber": "9999999999",
+    "email": "demo@example.invalid",
+    "address": "Demo address",
+    "dateOfBirth": "2000-01-01T00:00:00+05:30",
+    "gender": "F"
+  },
+  "eligibilityResponses": [],
+  "declarations": []
+}
+
+### Frontend-compatible health
+GET http://localhost:57031/api/v1/health
+
+### Upload a document before submitting an application
+POST http://localhost:57031/api/v1/applications/documents/upload
+X-EP-Client-ID: {{clientId}}
+X-EP-Client-Secret: {{clientSecret}}
+Content-Type: multipart/form-data; boundary=EpUploadBoundary
+
+--EpUploadBoundary
+Content-Disposition: form-data; name="programmeCode"
+
+SMKC-WCD-SKILL-2026
+--EpUploadBoundary
+Content-Disposition: form-data; name="courseSlug"
+
+tally-basic
+--EpUploadBoundary
+Content-Disposition: form-data; name="documentRequirementId"
+
+SMKC-SKILL-01-doc-doc-identity-aadhaar
+--EpUploadBoundary
+Content-Disposition: form-data; name="file"; filename="identity.pdf"
+Content-Type: application/pdf
+
+< ./identity.pdf
+--EpUploadBoundary--
+
+### Send registration OTP
+POST http://localhost:57031/api/v1/applications/registration-otp
+Content-Type: application/json
+X-EP-Client-ID: {{clientId}}
+X-EP-Client-Secret: {{clientSecret}}
+
+{
+  "mobileNumber": "9876543210"
+}
+
+### Verify registration OTP
+POST http://localhost:57031/api/v1/applications/registration-otp/verify
+Content-Type: application/json
+X-EP-Client-ID: {{clientId}}
+X-EP-Client-Secret: {{clientSecret}}
+
+{
+  "mobileNumber": "9876543210",
+  "challengeId": "CH-replace",
+  "otpCode": "123456"
+}
+
+### Admin login (synthetic local credentials)
+# Copy data.token into @adminToken
+POST http://localhost:57031/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "username": "test.officer",
+  "password": "Test@1234"
+}
+
+### Admin session
+GET http://localhost:57031/api/v1/auth/session
+Authorization: Bearer {{adminToken}}
+
+### Dashboard
+GET http://localhost:57031/api/v1/admin/dashboard?programmeCode=SMKC-WCD-SKILL-2026
+Authorization: Bearer {{adminToken}}
+
+### Admin applications
+GET http://localhost:57031/api/v1/admin/applications?programmeCode=SMKC-WCD-SKILL-2026
+Authorization: Bearer {{adminToken}}
+
+### Download an uploaded application document
+GET http://localhost:57031/api/v1/admin/applications/SMKC-2026-000001/documents/1/download
+Authorization: Bearer {{adminToken}}
+
+### Course reports
+GET http://localhost:57031/api/v1/admin/reports/courses?programmeCode=SMKC-WCD-SKILL-2026
+Authorization: Bearer {{adminToken}}
+
+### Open a course for public registration
+PUT http://localhost:57031/api/v1/admin/courses/tally-basic/registration?programmeCode=SMKC-WCD-SKILL-2026
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "registrationOpen": true
+}
+
+### Close a course for public registration
+PUT http://localhost:57031/api/v1/admin/courses/tally-basic/registration?programmeCode=SMKC-WCD-SKILL-2026
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "registrationOpen": false
+}
+
+### Course reports CSV export
+GET http://localhost:57031/api/v1/admin/reports/courses.csv?programmeCode=SMKC-WCD-SKILL-2026
+Authorization: Bearer {{adminToken}}
+
+### Course reports PDF export
+GET http://localhost:57031/api/v1/admin/reports/courses.pdf?programmeCode=SMKC-WCD-SKILL-2026
+Authorization: Bearer {{adminToken}}
+
+### Admin users list
+GET http://localhost:57031/api/v1/admin/users
+Authorization: Bearer {{adminToken}}
+
+### Create admin user
+POST http://localhost:57031/api/v1/admin/users
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "username": "dept.operator",
+  "displayNameMr": "विभाग ऑपरेटर",
+  "displayNameEn": "Department Operator",
+  "departmentCode": "WCD",
+  "initialPassword": "Test@1234",
+  "accountStatus": "ACTIVE",
+  "roles": ["DEPARTMENT_ADMIN"],
+  "allowedProgrammeCodes": ["SMKC-WCD-SKILL-2026"]
+}
+
+### Update admin user roles/programmes/status
+PUT http://localhost:57031/api/v1/admin/users/1001
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "displayNameMr": "विभाग ऑपरेटर",
+  "displayNameEn": "Department Operator",
+  "departmentCode": "WCD",
+  "accountStatus": "ACTIVE",
+  "roles": ["DEPARTMENT_ADMIN", "REPORT_VIEWER"],
+  "allowedProgrammeCodes": ["SMKC-WCD-SKILL-2026"]
+}
+
+### Reset admin user password
+POST http://localhost:57031/api/v1/admin/users/1001/reset-password
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "newPassword": "NewTest@1234"
+}
+
+### Change own password
+POST http://localhost:57031/api/v1/auth/change-password
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "currentPassword": "Test@1234",
+  "newPassword": "NewTest@1234"
+}
