@@ -59,14 +59,21 @@ namespace SmkcApi.EParticipation.Security
 
         private static bool RequiresServiceIdentity(HttpRequestMessage request)
         {
-            if (request.RequestUri.AbsolutePath.EndsWith("/health", StringComparison.OrdinalIgnoreCase))
+            var absolutePath = request.RequestUri.AbsolutePath;
+            if (!absolutePath.StartsWith("/api/v1", StringComparison.OrdinalIgnoreCase)
+                && !absolutePath.StartsWith("/eparticipation", StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            if (absolutePath.EndsWith("/health", StringComparison.OrdinalIgnoreCase))
             {
                 return false;
             }
 
             return request.Method != HttpMethod.Get
-                || request.RequestUri.AbsolutePath.Contains("/applications")
-                || request.RequestUri.AbsolutePath.Contains("/admin");
+                || absolutePath.Contains("/applications")
+                || absolutePath.Contains("/admin");
         }
 
         private static bool IsLoopbackRequest(HttpRequestMessage request)
